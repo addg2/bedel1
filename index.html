@@ -1,0 +1,2151 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بدل - منصة تحويل العملات مع المحفظة الرقمية</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap');
+        * {
+            font-family: 'Cairo', sans-serif;
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-shadow {
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .hidden { display: none !important; }
+        .currency-input {
+            background: linear-gradient(45deg, #f8f9fa, #e9ecef);
+        }
+        .balance-card {
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+        }
+        .wallet-icon {
+            animation: pulse 2s infinite;
+        }
+        .currency-flag {
+            width: 24px;
+            height: 16px;
+            border-radius: 2px;
+            margin-left: 8px;
+        }
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            padding: 16px 24px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            min-width: 300px;
+            animation: slideIn 0.3s ease-out;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .notification.success { background-color: #10b981; }
+        .notification.error { background-color: #ef4444; }
+        .notification.info { background-color: #3b82f6; }
+        .notification.warning { background-color: #f59e0b; }
+        @media print {
+            .no-print { display: none !important; }
+            body { font-size: 12px; }
+            .container { max-width: 100% !important; }
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="gradient-bg text-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center">
+                    <i class="fas fa-exchange-alt text-3xl ml-3"></i>
+                    <h1 class="text-2xl font-bold">بدل</h1>
+                </div>
+                <div class="hidden md:flex space-x-6 space-x-reverse">
+                    <a href="#" onclick="showSection('home')" class="hover:text-yellow-300 transition">الرئيسية</a>
+                    <a href="#" onclick="showSection('wallet')" class="hover:text-yellow-300 transition">المحفظة</a>
+                    <a href="#" onclick="showSection('exchange')" class="hover:text-yellow-300 transition">تحويل العملات</a>
+                    <a href="#" onclick="showSection('rates')" class="hover:text-yellow-300 transition">أسعار الصرف</a>
+                    <a href="#" onclick="showSection('transactions')" class="hover:text-yellow-300 transition">المعاملات</a>
+                    <a href="#" onclick="showSection('support')" class="hover:text-yellow-300 transition">الدعم</a>
+                </div>
+                <div id="authButtons" class="flex space-x-2 space-x-reverse">
+                    <button onclick="showSection('login')" class="bg-white text-purple-600 px-4 py-2 rounded-lg hover:bg-gray-100 transition">تسجيل دخول</button>
+                    <button onclick="showSection('register')" class="border border-white px-4 py-2 rounded-lg hover:bg-white hover:text-purple-600 transition">إنشاء حساب</button>
+                </div>
+                <div id="userMenu" class="hidden">
+                    <div class="flex items-center space-x-4 space-x-reverse">
+                        <div class="text-sm">
+                            <div id="userName" class="font-semibold"></div>
+                            <div id="userBalance" class="text-yellow-300">الرصيد: 0.00 ج.م</div>
+                        </div>
+                        <button onclick="logout()" class="bg-red-500 px-3 py-1 rounded hover:bg-red-600 transition">خروج</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Home Section -->
+    <section id="home" class="animate-fade-in">
+        <!-- Hero Section -->
+        <div class="gradient-bg text-white py-20">
+            <div class="container mx-auto px-4 text-center">
+                <h2 class="text-5xl font-bold mb-6">أسرع وأآمن طريقة لتحويل العملات</h2>
+                <p class="text-xl mb-8">حول أموالك من وإلى مصر بأفضل الأسعار وأعلى مستويات الأمان مع نظام المحفظة الرقمية</p>
+                <div class="flex justify-center space-x-4 space-x-reverse">
+                    <button onclick="showSection('wallet')" class="bg-green-500 text-gray-900 px-8 py-4 rounded-lg text-lg font-semibold hover:bg-green-400 transition transform hover:scale-105">
+                        <i class="fas fa-wallet ml-2"></i>إضافة أموال
+                    </button>
+                    <button onclick="showSection('exchange')" class="bg-yellow-500 text-gray-900 px-8 py-4 rounded-lg text-lg font-semibold hover:bg-yellow-400 transition transform hover:scale-105">ابدأ التحويل الآن</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features -->
+        <div class="py-16 bg-white">
+            <div class="container mx-auto px-4">
+                <h3 class="text-3xl font-bold text-center mb-12 text-gray-800">لماذا تختار بدل؟</h3>
+                <div class="grid md:grid-cols-4 gap-8">
+                    <div class="text-center p-6 card-shadow rounded-lg">
+                        <i class="fas fa-wallet text-4xl text-green-500 mb-4 wallet-icon"></i>
+                        <h4 class="text-xl font-semibold mb-3">محفظة رقمية</h4>
+                        <p class="text-gray-600">اشحن رصيدك واستخدمه في عمليات تحويل متعددة بسهولة وأمان تام</p>
+                    </div>
+                    <div class="text-center p-6 card-shadow rounded-lg">
+                        <i class="fas fa-shield-alt text-4xl text-green-500 mb-4"></i>
+                        <h4 class="text-xl font-semibold mb-3">أمان عالي</h4>
+                        <p class="text-gray-600">نظام حماية متقدم وتشفير من الدرجة المصرفية لضمان أمان معاملاتك</p>
+                    </div>
+                    <div class="text-center p-6 card-shadow rounded-lg">
+                        <i class="fas fa-clock text-4xl text-blue-500 mb-4"></i>
+                        <h4 class="text-xl font-semibold mb-3">تحويل فوري</h4>
+                        <p class="text-gray-600">تحويلات سريعة من المحفظة في ثوانٍ معدودة على مدار 24 ساعة</p>
+                    </div>
+                    <div class="text-center p-6 card-shadow rounded-lg">
+                        <i class="fas fa-percentage text-4xl text-purple-500 mb-4"></i>
+                        <h4 class="text-xl font-semibold mb-3">أفضل الأسعار</h4>
+                        <p class="text-gray-600">أسعار تنافسية محدثة من البنك المركزي ورسوم منخفضة 0.5% فقط</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Supported Currencies -->
+        <div class="bg-gray-100 py-16">
+            <div class="container mx-auto px-4">
+                <h3 class="text-3xl font-bold text-center mb-12 text-gray-800">العملات المدعومة - أسعار حية محدثة</h3>
+                
+                <!-- Gulf Currencies -->
+                <div class="mb-12">
+                    <h4 class="text-xl font-semibold mb-6 text-green-700 text-center">عملات الخليج العربي</h4>
+                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                        <div class="bg-white p-4 rounded-lg card-shadow text-center">
+                            <i class="fas fa-coins text-2xl text-green-700 mb-2"></i>
+                            <div class="font-semibold">SAR</div>
+                            <div class="text-sm text-gray-600">ريال سعودي</div>
+                            <div class="text-xs text-green-600 font-semibold mt-1">12.94 ج.م</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg card-shadow text-center">
+                            <i class="fas fa-coins text-2xl text-red-600 mb-2"></i>
+                            <div class="font-semibold">AED</div>
+                            <div class="text-sm text-gray-600">درهم إماراتي</div>
+                            <div class="text-xs text-green-600 font-semibold mt-1">13.22 ج.م</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg card-shadow text-center">
+                            <i class="fas fa-coins text-2xl text-yellow-600 mb-2"></i>
+                            <div class="font-semibold">KWD</div>
+                            <div class="text-sm text-gray-600">دينار كويتي</div>
+                            <div class="text-xs text-green-600 font-semibold mt-1">158.88 ج.م</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg card-shadow text-center">
+                            <i class="fas fa-coins text-2xl text-red-700 mb-2"></i>
+                            <div class="font-semibold">BHD</div>
+                            <div class="text-sm text-gray-600">دينار بحريني</div>
+                            <div class="text-xs text-green-600 font-semibold mt-1">128.75 ج.م</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg card-shadow text-center">
+                            <i class="fas fa-coins text-2xl text-purple-600 mb-2"></i>
+                            <div class="font-semibold">QAR</div>
+                            <div class="text-sm text-gray-600">ريال قطري</div>
+                            <div class="text-xs text-green-600 font-semibold mt-1">13.33 ج.م</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg card-shadow text-center">
+                            <i class="fas fa-coins text-2xl text-orange-600 mb-2"></i>
+                            <div class="font-semibold">OMR</div>
+                            <div class="text-sm text-gray-600">ريال عماني</div>
+                            <div class="text-xs text-green-600 font-semibold mt-1">126.20 ج.م</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- European Currencies -->
+                <div class="mb-12">
+                    <h4 class="text-xl font-semibold mb-6 text-blue-700 text-center">العملات الأوروبية</h4>
+                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                        <div class="bg-white p-4 rounded-lg card-shadow text-center">
+                            <i class="fas fa-euro-sign text-2xl text-blue-600 mb-2"></i>
+                            <div class="font-semibold">EUR</div>
+                            <div class="text-sm text-gray-600">يورو</div>
+                            <div class="text-xs text-green-600 font-semibold mt-1">56.64 ج.م</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg card-shadow text-center">
+                            <i class="fas fa-pound-sign text-2xl text-purple-600 mb-2"></i>
+                            <div class="font-semibold">GBP</div>
+                            <div class="text-sm text-gray-600">جنيه إسترليني</div>
+                            <div class="text-xs text-green-600 font-semibold mt-1">65.61 ج.م</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg card-shadow text-center">
+                            <i class="fas fa-coins text-2xl text-red-500 mb-2"></i>
+                            <div class="font-semibold">CHF</div>
+                            <div class="text-sm text-gray-600">فرنك سويسري</div>
+                            <div class="text-xs text-green-600 font-semibold mt-1">60.67 ج.م</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg card-shadow text-center">
+                            <i class="fas fa-coins text-2xl text-yellow-500 mb-2"></i>
+                            <div class="font-semibold">SEK</div>
+                            <div class="text-sm text-gray-600">كرونة سويدية</div>
+                            <div class="text-xs text-green-600 font-semibold mt-1">4.65 ج.م</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg card-shadow text-center">
+                            <i class="fas fa-coins text-2xl text-blue-500 mb-2"></i>
+                            <div class="font-semibold">NOK</div>
+                            <div class="text-sm text-gray-600">كرونة نرويجية</div>
+                            <div class="text-xs text-green-600 font-semibold mt-1">4.52 ج.م</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg card-shadow text-center">
+                            <i class="fas fa-coins text-2xl text-red-400 mb-2"></i>
+                            <div class="font-semibold">DKK</div>
+                            <div class="text-sm text-gray-600">كرونة دنماركية</div>
+                            <div class="text-xs text-green-600 font-semibold mt-1">7.60 ج.م</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Major & Asian Currencies -->
+                <div>
+                    <h4 class="text-xl font-semibold mb-6 text-gray-700 text-center">العملات الرئيسية والآسيوية</h4>
+                    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+                        <div class="bg-white p-4 rounded-lg card-shadow text-center">
+                            <i class="fas fa-dollar-sign text-2xl text-green-600 mb-2"></i>
+                            <div class="font-semibold">USD</div>
+                            <div class="text-sm text-gray-600">دولار أمريكي</div>
+                            <div class="text-xs text-green-600 font-semibold mt-1">48.55 ج.م</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg card-shadow text-center">
+                            <i class="fas fa-coins text-2xl text-red-600 mb-2"></i>
+                            <div class="font-semibold">CAD</div>
+                            <div class="text-sm text-gray-600">دولار كندي</div>
+                            <div class="text-xs text-green-600 font-semibold mt-1">35.26 ج.م</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg card-shadow text-center">
+                            <i class="fas fa-coins text-2xl text-blue-600 mb-2"></i>
+                            <div class="font-semibold">AUD</div>
+                            <div class="text-sm text-gray-600">دولار أسترالي</div>
+                            <div class="text-xs text-green-600 font-semibold mt-1">32.45 ج.م</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg card-shadow text-center">
+                            <i class="fas fa-yen-sign text-2xl text-red-500 mb-2"></i>
+                            <div class="font-semibold">JPY</div>
+                            <div class="text-sm text-gray-600">ين ياباني</div>
+                            <div class="text-xs text-green-600 font-semibold mt-1">0.33 ج.م</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg card-shadow text-center">
+                            <i class="fas fa-coins text-2xl text-yellow-600 mb-2"></i>
+                            <div class="font-semibold">CNY</div>
+                            <div class="text-sm text-gray-600">يوان صيني</div>
+                            <div class="text-xs text-green-600 font-semibold mt-1">6.85 ج.م</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg card-shadow text-center">
+                            <i class="fas fa-lira-sign text-2xl text-red-700 mb-2"></i>
+                            <div class="font-semibold">TRY</div>
+                            <div class="text-sm text-gray-600">ليرة تركية</div>
+                            <div class="text-xs text-green-600 font-semibold mt-1">1.45 ج.م</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="bg-white py-16">
+            <div class="container mx-auto px-4">
+                <div class="grid md:grid-cols-4 gap-8 text-center">
+                    <div>
+                        <div class="text-4xl font-bold text-purple-600 mb-2">100,000+</div>
+                        <div class="text-gray-600">عميل راضي</div>
+                    </div>
+                    <div>
+                        <div class="text-4xl font-bold text-purple-600 mb-2">$500M+</div>
+                        <div class="text-gray-600">إجمالي التحويلات</div>
+                    </div>
+                    <div>
+                        <div class="text-4xl font-bold text-purple-600 mb-2">35+</div>
+                        <div class="text-gray-600">عملة مدعومة</div>
+                    </div>
+                    <div>
+                        <div class="text-4xl font-bold text-purple-600 mb-2">99.9%</div>
+                        <div class="text-gray-600">نسبة نجاح التحويلات</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Wallet Section -->
+    <section id="wallet" class="hidden animate-fade-in py-12">
+        <div class="container mx-auto px-4">
+            <div class="max-w-4xl mx-auto">
+                <h2 class="text-3xl font-bold text-center mb-8 text-gray-800">محفظتي الرقمية</h2>
+                
+                <!-- Balance Card -->
+                <div class="balance-card text-white rounded-lg p-8 mb-8 card-shadow">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h3 class="text-2xl font-bold mb-2">الرصيد الحالي</h3>
+                            <div id="walletBalance" class="text-4xl font-bold">0.00 ج.م</div>
+                            <div class="text-sm opacity-80 mt-2">آخر تحديث: <span id="balanceLastUpdate"></span></div>
+                        </div>
+                        <div class="text-6xl opacity-50">
+                            <i class="fas fa-wallet"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Wallet Actions -->
+                <div class="grid md:grid-cols-3 gap-8">
+                    <!-- Add Money -->
+                    <div class="bg-white rounded-lg card-shadow p-6">
+                        <h3 class="text-xl font-semibold mb-6 flex items-center">
+                            <i class="fas fa-plus-circle text-green-500 ml-2"></i>
+                            إضافة أموال
+                        </h3>
+                        
+                        <div class="mb-4">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">المبلغ</label>
+                            <div class="relative">
+                                <input type="number" id="addAmount" placeholder="0.00" min="10" class="w-full p-4 border border-gray-300 rounded-lg currency-input pr-12" oninput="updateAddFundsCalculation()">
+                                <span class="absolute left-3 top-4 text-gray-500">ج.م</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">اختر مبلغ سريع</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button onclick="setQuickAmount(100)" class="py-2 border border-gray-300 rounded hover:bg-gray-50">100 ج.م</button>
+                                <button onclick="setQuickAmount(500)" class="py-2 border border-gray-300 rounded hover:bg-gray-50">500 ج.م</button>
+                                <button onclick="setQuickAmount(1000)" class="py-2 border border-gray-300 rounded hover:bg-gray-50">1000 ج.م</button>
+                                <button onclick="setQuickAmount(2000)" class="py-2 border border-gray-300 rounded hover:bg-gray-50">2000 ج.م</button>
+                                <button onclick="setQuickAmount(5000)" class="py-2 border border-gray-300 rounded hover:bg-gray-50">5000 ج.م</button>
+                                <button onclick="setQuickAmount(10000)" class="py-2 border border-gray-300 rounded hover:bg-gray-50">10000 ج.م</button>
+                            </div>
+                        </div>
+
+                        <button onclick="showAddFundsPayment()" class="w-full bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition">
+                            <i class="fas fa-credit-card ml-2"></i>
+                            إضافة إلى المحفظة
+                        </button>
+                    </div>
+
+                    <!-- Withdraw Money -->
+                    <div class="bg-white rounded-lg card-shadow p-6">
+                        <h3 class="text-xl font-semibold mb-6 flex items-center">
+                            <i class="fas fa-minus-circle text-red-500 ml-2"></i>
+                            سحب أموال
+                        </h3>
+                        
+                        <div class="mb-4">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">المبلغ</label>
+                            <div class="relative">
+                                <input type="number" id="withdrawAmount" placeholder="0.00" min="50" class="w-full p-4 border border-gray-300 rounded-lg currency-input pr-12">
+                                <span class="absolute left-3 top-4 text-gray-500">ج.م</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">طريقة السحب</label>
+                            <select id="withdrawMethod" class="w-full p-3 border border-gray-300 rounded-lg">
+                                <option value="bank">حساب بنكي</option>
+                                <option value="vodafone">فودافون كاش</option>
+                                <option value="instapay">إنستاباي</option>
+                            </select>
+                        </div>
+
+                        <button onclick="showWithdrawDetails()" class="w-full bg-red-600 text-white py-3 rounded-lg font-semibold hover:bg-red-700 transition">
+                            <i class="fas fa-money-bill-wave ml-2"></i>
+                            طلب سحب
+                        </button>
+                    </div>
+
+                    <!-- Transaction History -->
+                    <div class="bg-white rounded-lg card-shadow p-6">
+                        <h3 class="text-xl font-semibold mb-6 flex items-center">
+                            <i class="fas fa-history text-blue-500 ml-2"></i>
+                            آخر العمليات
+                        </h3>
+                        
+                        <div id="walletHistory" class="space-y-3 max-h-80 overflow-y-auto">
+                            <div class="text-gray-500 text-center py-4">لا توجد عمليات سابقة</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add Funds Payment Methods -->
+                <div id="addFundsPayment" class="hidden mt-8 bg-white rounded-lg card-shadow p-6">
+                    <h3 class="text-xl font-semibold mb-6">اختر طريقة الدفع</h3>
+                    
+                    <div class="grid md:grid-cols-3 gap-4 mb-6">
+                        <div class="payment-method border-2 border-gray-200 rounded-lg p-4 cursor-pointer hover:border-green-500 transition" onclick="selectAddFundsPayment('visa')">
+                            <i class="fab fa-cc-visa text-3xl text-blue-600 mb-3"></i>
+                            <div class="font-semibold">بطاقة فيزا</div>
+                            <div class="text-sm text-gray-600">رسوم: 2%</div>
+                        </div>
+                        
+                        <div class="payment-method border-2 border-gray-200 rounded-lg p-4 cursor-pointer hover:border-green-500 transition" onclick="selectAddFundsPayment('vodafone')">
+                            <i class="fas fa-mobile-alt text-3xl text-red-500 mb-3"></i>
+                            <div class="font-semibold">فودافون كاش</div>
+                            <div class="text-sm text-gray-600">رسوم: 1%</div>
+                            <div class="text-xs text-red-600 font-semibold">رقم الدفع: 01050606839</div>
+                        </div>
+                        
+                        <div class="payment-method border-2 border-gray-200 rounded-lg p-4 cursor-pointer hover:border-green-500 transition" onclick="selectAddFundsPayment('instapay')">
+                            <i class="fas fa-university text-3xl text-green-600 mb-3"></i>
+                            <div class="font-semibold">إنستاباي</div>
+                            <div class="text-sm text-gray-600">رسوم: 0.5%</div>
+                        </div>
+                    </div>
+
+                    <div class="p-4 bg-gray-50 rounded-lg mb-6">
+                        <div class="flex justify-between items-center text-sm mb-2">
+                            <span>المبلغ:</span>
+                            <span id="addFundsAmount">0.00 ج.م</span>
+                        </div>
+                        <div class="flex justify-between items-center text-sm mb-2">
+                            <span>الرسوم:</span>
+                            <span id="addFundsFees">0.00 ج.م</span>
+                        </div>
+                        <div class="flex justify-between items-center font-semibold text-lg pt-2 border-t">
+                            <span>الإجمالي:</span>
+                            <span id="addFundsTotal">0.00 ج.م</span>
+                        </div>
+                    </div>
+
+                    <button onclick="processAddFunds()" class="w-full bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition">
+                        تأكيد إضافة الأموال
+                    </button>
+                </div>
+
+                <!-- Withdraw Details Form -->
+                <div id="withdrawDetails" class="hidden mt-8 bg-white rounded-lg card-shadow p-6">
+                    <h3 class="text-xl font-semibold mb-6">تفاصيل السحب</h3>
+                    
+                    <div id="bankDetails" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">اسم البنك</label>
+                            <input type="text" id="bankName" placeholder="مثال: البنك الأهلي المصري" class="w-full p-3 border border-gray-300 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">رقم الحساب</label>
+                            <input type="text" id="accountNumber" placeholder="رقم الحساب البنكي" class="w-full p-3 border border-gray-300 rounded-lg">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">اسم صاحب الحساب</label>
+                            <input type="text" id="accountHolderName" placeholder="الاسم كما هو مسجل في البنك" class="w-full p-3 border border-gray-300 rounded-lg">
+                        </div>
+                    </div>
+
+                    <div id="vodafoneDetails" class="hidden space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">رقم فودافون كاش</label>
+                            <input type="tel" id="vodafoneNumber" placeholder="01xxxxxxxxx" class="w-full p-3 border border-gray-300 rounded-lg">
+                        </div>
+                    </div>
+
+                    <div id="instapayDetails" class="hidden space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">رقم الهاتف المسجل في إنستاباي</label>
+                            <input type="tel" id="instapayNumber" placeholder="01xxxxxxxxx" class="w-full p-3 border border-gray-300 rounded-lg">
+                        </div>
+                    </div>
+
+                    <div class="mt-6 p-4 bg-yellow-50 rounded-lg">
+                        <div class="flex justify-between items-center text-sm mb-2">
+                            <span>المبلغ المطلوب:</span>
+                            <span id="withdrawRequestAmount">0.00 ج.م</span>
+                        </div>
+                        <div class="flex justify-between items-center text-sm mb-2">
+                            <span>رسوم السحب:</span>
+                            <span id="withdrawFees">5.00 ج.م</span>
+                        </div>
+                        <div class="flex justify-between items-center font-semibold text-lg pt-2 border-t">
+                            <span>سيتم خصم:</span>
+                            <span id="withdrawTotal">5.00 ج.م</span>
+                        </div>
+                    </div>
+
+                    <button onclick="processWithdraw()" class="w-full bg-red-600 text-white py-3 rounded-lg font-semibold hover:bg-red-700 transition mt-6">
+                        تأكيد طلب السحب
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Exchange Section -->
+    <section id="exchange" class="hidden animate-fade-in py-12">
+        <div class="container mx-auto px-4">
+            <div class="max-w-4xl mx-auto">
+                <h2 class="text-3xl font-bold text-center mb-8 text-gray-800">تحويل العملات من المحفظة</h2>
+                
+                <div class="bg-white rounded-lg card-shadow p-8 mb-8">
+                    <!-- Wallet Balance Display -->
+                    <div class="mb-6 p-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-lg">
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <span class="text-sm text-gray-600">رصيد المحفظة:</span>
+                                <span id="exchangeWalletBalance" class="text-xl font-bold text-purple-600 mr-2">0.00 ج.م</span>
+                            </div>
+                            <button onclick="showSection('wallet')" class="text-sm bg-purple-600 text-white px-3 py-1 rounded hover:bg-purple-700 transition">
+                                <i class="fas fa-plus mr-1"></i>إضافة أموال
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <!-- From Currency -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">من العملة</label>
+                            <div class="relative">
+                                <select id="fromCurrency" class="w-full p-4 border border-gray-300 rounded-lg currency-input" onchange="calculateExchange()">
+                                    <option value="EGP" selected>جنيه مصري (EGP)</option>
+                                    <optgroup label="عملات الخليج">
+                                        <option value="SAR">ريال سعودي (SAR)</option>
+                                        <option value="AED">درهم إماراتي (AED)</option>
+                                        <option value="KWD">دينار كويتي (KWD)</option>
+                                        <option value="BHD">دينار بحريني (BHD)</option>
+                                        <option value="QAR">ريال قطري (QAR)</option>
+                                        <option value="OMR">ريال عماني (OMR)</option>
+                                    </optgroup>
+                                    <optgroup label="العملات الأوروبية">
+                                        <option value="EUR">يورو (EUR)</option>
+                                        <option value="GBP">جنيه إسترليني (GBP)</option>
+                                        <option value="CHF">فرنك سويسري (CHF)</option>
+                                        <option value="SEK">كرونة سويدية (SEK)</option>
+                                        <option value="NOK">كرونة نرويجية (NOK)</option>
+                                        <option value="DKK">كرونة دنماركية (DKK)</option>
+                                    </optgroup>
+                                    <optgroup label="العملات الرئيسية">
+                                        <option value="USD">دولار أمريكي (USD)</option>
+                                        <option value="CAD">دولار كندي (CAD)</option>
+                                        <option value="AUD">دولار أسترالي (AUD)</option>
+                                        <option value="JPY">ين ياباني (JPY)</option>
+                                    </optgroup>
+                                    <optgroup label="العملات الآسيوية">
+                                        <option value="CNY">يوان صيني (CNY)</option>
+                                        <option value="TRY">ليرة تركية (TRY)</option>
+                                    </optgroup>
+                                </select>
+                            </div>
+                            <div class="mt-4">
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">المبلغ</label>
+                                <input type="number" id="fromAmount" placeholder="0.00" class="w-full p-4 border border-gray-300 rounded-lg currency-input" oninput="calculateExchange()" step="0.01">
+                                <div id="availableBalance" class="text-sm text-gray-500 mt-1"></div>
+                            </div>
+                        </div>
+
+                        <!-- To Currency -->
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">إلى العملة</label>
+                            <div class="relative">
+                                <select id="toCurrency" class="w-full p-4 border border-gray-300 rounded-lg currency-input" onchange="calculateExchange()">
+                                    <optgroup label="عملات الخليج">
+                                        <option value="SAR">ريال سعودي (SAR)</option>
+                                        <option value="AED">درهم إماراتي (AED)</option>
+                                        <option value="KWD">دينار كويتي (KWD)</option>
+                                        <option value="BHD">دينار بحريني (BHD)</option>
+                                        <option value="QAR">ريال قطري (QAR)</option>
+                                        <option value="OMR">ريال عماني (OMR)</option>
+                                    </optgroup>
+                                    <optgroup label="العملات الأوروبية">
+                                        <option value="EUR">يورو (EUR)</option>
+                                        <option value="GBP">جنيه إسترليني (GBP)</option>
+                                        <option value="CHF">فرنك سويسري (CHF)</option>
+                                        <option value="SEK">كرونة سويدية (SEK)</option>
+                                        <option value="NOK">كرونة نرويجية (NOK)</option>
+                                        <option value="DKK">كرونة دنماركية (DKK)</option>
+                                    </optgroup>
+                                    <optgroup label="العملات الرئيسية">
+                                        <option value="USD" selected>دولار أمريكي (USD)</option>
+                                        <option value="CAD">دولار كندي (CAD)</option>
+                                        <option value="AUD">دولار أسترالي (AUD)</option>
+                                        <option value="JPY">ين ياباني (JPY)</option>
+                                    </optgroup>
+                                    <optgroup label="العملات الآسيوية">
+                                        <option value="CNY">يوان صيني (CNY)</option>
+                                        <option value="TRY">ليرة تركية (TRY)</option>
+                                    </optgroup>
+                                    <option value="EGP">جنيه مصري (EGP)</option>
+                                </select>
+                            </div>
+                            <div class="mt-4">
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">المبلغ المحول</label>
+                                <input type="text" id="toAmount" readonly class="w-full p-4 border border-gray-300 rounded-lg bg-gray-50 cursor-not-allowed">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 p-4 bg-blue-50 rounded-lg">
+                        <div class="flex justify-between items-center text-sm">
+                            <span>سعر الصرف:</span>
+                            <span id="exchangeRate" class="font-semibold">1 EGP = 0.0206 USD</span>
+                        </div>
+                        <div class="flex justify-between items-center text-sm mt-2">
+                            <span>الرسوم (0.5%):</span>
+                            <span id="fees" class="font-semibold">0.00</span>
+                        </div>
+                        <div class="flex justify-between items-center text-sm mt-2 pt-2 border-t border-blue-200">
+                            <span class="font-semibold">المبلغ النهائي:</span>
+                            <span id="finalAmount" class="font-bold text-lg text-blue-600">0.00</span>
+                        </div>
+                    </div>
+
+                    <button onclick="proceedToExchange()" class="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white py-4 rounded-lg font-semibold text-lg hover:from-purple-700 hover:to-blue-700 transition transform hover:scale-105 mt-6">
+                        <i class="fas fa-exchange-alt ml-2"></i>
+                        تنفيذ عملية التحويل
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Rates Section -->
+    <section id="rates" class="hidden animate-fade-in py-12">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-8 text-gray-800">أسعار الصرف الحية - البنك المركزي المصري</h2>
+            
+            <div class="bg-white rounded-lg card-shadow p-8">
+                <div class="mb-6 text-center">
+                    <span class="text-sm text-gray-600">آخر تحديث: </span>
+                    <span id="lastUpdate" class="text-sm font-semibold"></span>
+                    <div class="text-xs text-gray-500 mt-1">أسعار البنك المركزي المصري - 30 أغسطس 2025</div>
+                </div>
+
+                <!-- Currency Categories -->
+                <div class="mb-8">
+                    <div class="flex flex-wrap justify-center gap-4 mb-6">
+                        <button onclick="filterRates('all')" class="rate-filter px-4 py-2 rounded-lg bg-purple-600 text-white transition">جميع العملات</button>
+                        <button onclick="filterRates('gulf')" class="rate-filter px-4 py-2 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300 transition">عملات الخليج</button>
+                        <button onclick="filterRates('europe')" class="rate-filter px-4 py-2 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300 transition">العملات الأوروبية</button>
+                        <button onclick="filterRates('major')" class="rate-filter px-4 py-2 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300 transition">العملات الرئيسية</button>
+                        <button onclick="filterRates('asian')" class="rate-filter px-4 py-2 rounded-lg bg-gray-200 text-gray-700 hover:bg-gray-300 transition">العملات الآسيوية</button>
+                    </div>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="bg-gray-100">
+                                <th class="p-4 text-right">العملة</th>
+                                <th class="p-4 text-right">الاسم</th>
+                                <th class="p-4 text-right">الشراء</th>
+                                <th class="p-4 text-right">البيع</th>
+                                <th class="p-4 text-right">التغيير</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ratesTable">
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="mt-8">
+                    <canvas id="ratesChart" style="height: 400px;"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Transactions Section -->
+    <section id="transactions" class="hidden animate-fade-in py-12">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-8 text-gray-800">معاملاتي</h2>
+            
+            <div class="bg-white rounded-lg card-shadow p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-xl font-semibold">سجل المعاملات</h3>
+                    <div class="flex space-x-4 space-x-reverse">
+                        <select class="p-2 border rounded-lg" onchange="filterTransactions(this.value)">
+                            <option value="all">جميع المعاملات</option>
+                            <option value="exchange">تحويلات عملة</option>
+                            <option value="deposit">إضافة أموال</option>
+                            <option value="withdrawal">سحب أموال</option>
+                            <option value="completed">مكتملة</option>
+                            <option value="pending">قيد المراجعة</option>
+                        </select>
+                        <input type="date" class="p-2 border rounded-lg" onchange="filterTransactionsByDate(this.value)">
+                    </div>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead>
+                            <tr class="bg-gray-100">
+                                <th class="p-4 text-right">رقم المعاملة</th>
+                                <th class="p-4 text-right">النوع</th>
+                                <th class="p-4 text-right">التاريخ</th>
+                                <th class="p-4 text-right">من</th>
+                                <th class="p-4 text-right">إلى</th>
+                                <th class="p-4 text-right">المبلغ النهائي</th>
+                                <th class="p-4 text-right">الحالة</th>
+                                <th class="p-4 text-right">العمليات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactionsTable">
+                            <tr><td colspan="8" class="p-8 text-center text-gray-500">لا توجد معاملات</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Login Section -->
+    <section id="login" class="hidden animate-fade-in py-12">
+        <div class="container mx-auto px-4">
+            <div class="max-w-md mx-auto bg-white rounded-lg card-shadow p-8">
+                <h2 class="text-2xl font-bold text-center mb-6 text-gray-800">تسجيل الدخول</h2>
+                
+                <form onsubmit="handleLogin(event)">
+                    <div class="mb-4">
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">البريد الإلكتروني أو رقم الهاتف</label>
+                        <input type="text" id="loginEmail" required class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:border-purple-500">
+                    </div>
+                    
+                    <div class="mb-6">
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">كلمة المرور</label>
+                        <input type="password" id="loginPassword" required class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:border-purple-500">
+                    </div>
+                    
+                    <button type="submit" class="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white py-3 rounded-lg font-semibold hover:from-purple-700 hover:to-blue-700 transition">
+                        تسجيل الدخول
+                    </button>
+                </form>
+                
+                <div class="mt-6 text-center">
+                    <a href="#" class="text-purple-600 hover:text-purple-800">نسيت كلمة المرور؟</a>
+                </div>
+                
+                <div class="mt-4 text-center">
+                    <span class="text-gray-600">ليس لديك حساب؟ </span>
+                    <a href="#" onclick="showSection('register')" class="text-purple-600 hover:text-purple-800 font-semibold">إنشاء حساب جديد</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Register Section -->
+    <section id="register" class="hidden animate-fade-in py-12">
+        <div class="container mx-auto px-4">
+            <div class="max-w-md mx-auto bg-white rounded-lg card-shadow p-8">
+                <h2 class="text-2xl font-bold text-center mb-6 text-gray-800">إنشاء حساب جديد</h2>
+                
+                <form onsubmit="handleRegister(event)">
+                    <div class="mb-4">
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">الاسم الكامل</label>
+                        <input type="text" id="registerName" required class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:border-purple-500">
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">البريد الإلكتروني</label>
+                        <input type="email" id="registerEmail" required class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:border-purple-500">
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">رقم الهاتف</label>
+                        <input type="tel" id="registerPhone" required class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:border-purple-500">
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">كلمة المرور</label>
+                        <input type="password" id="registerPassword" required class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:border-purple-500">
+                    </div>
+                    
+                    <div class="mb-6">
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">تأكيد كلمة المرور</label>
+                        <input type="password" id="registerConfirmPassword" required class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:border-purple-500">
+                    </div>
+                    
+                    <div class="mb-6">
+                        <label class="flex items-center">
+                            <input type="checkbox" required class="ml-2">
+                            <span class="text-sm text-gray-700">أوافق على <a href="#" class="text-purple-600 hover:text-purple-800">الشروط والأحكام</a></span>
+                        </label>
+                    </div>
+                    
+                    <button type="submit" class="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white py-3 rounded-lg font-semibold hover:from-purple-700 hover:to-blue-700 transition">
+                        إنشاء الحساب
+                    </button>
+                </form>
+                
+                <div class="mt-4 text-center">
+                    <span class="text-gray-600">لديك حساب بالفعل؟ </span>
+                    <a href="#" onclick="showSection('login')" class="text-purple-600 hover:text-purple-800 font-semibold">تسجيل الدخول</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Support Section -->
+    <section id="support" class="hidden animate-fade-in py-12">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-8 text-gray-800">الدعم والمساعدة</h2>
+            
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- FAQ -->
+                <div class="bg-white rounded-lg card-shadow p-8">
+                    <h3 class="text-xl font-semibold mb-6">الأسئلة الشائعة</h3>
+                    
+                    <div class="space-y-4">
+                        <div class="border-b pb-4">
+                            <div class="faq-question cursor-pointer flex justify-between items-center" onclick="toggleFAQ(this)">
+                                <span class="font-semibold">كيف أضيف أموال إلى محفظتي؟</span>
+                                <i class="fas fa-chevron-down transition-transform"></i>
+                            </div>
+                            <div class="faq-answer hidden mt-3 text-gray-600">
+                                يمكنك إضافة الأموال عبر قسم "المحفظة" باستخدام البطاقات الائتمانية (رسوم 2%) أو فودافون كاش على الرقم 01050606839 (رسوم 1%) أو إنستاباي (رسوم 0.5%). الحد الأدنى 10 جنيه مصري.
+                            </div>
+                        </div>
+                        
+                        <div class="border-b pb-4">
+                            <div class="faq-question cursor-pointer flex justify-between items-center" onclick="toggleFAQ(this)">
+                                <span class="font-semibold">كم تستغرق عملية التحويل؟</span>
+                                <i class="fas fa-chevron-down transition-transform"></i>
+                            </div>
+                            <div class="faq-answer hidden mt-3 text-gray-600">
+                                التحويلات من المحفظة فورية وتتم في ثوانٍ، بينما إضافة الأموال إلى المحفظة قد تستغرق 5-15 دقيقة حسب طريقة الدفع المختارة.
+                            </div>
+                        </div>
+                        
+                        <div class="border-b pb-4">
+                            <div class="faq-question cursor-pointer flex justify-between items-center" onclick="toggleFAQ(this)">
+                                <span class="font-semibold">ما هي الرسوم المطبقة؟</span>
+                                <i class="fas fa-chevron-down transition-transform"></i>
+                            </div>
+                            <div class="faq-answer hidden mt-3 text-gray-600">
+                                رسوم التحويل من المحفظة 0.5% فقط. رسوم إضافة الأموال: فيزا 2%، فودافون كاش 1%، إنستاباي 0.5%. جميع الأسعار محدثة من البنك المركزي المصري.
+                            </div>
+                        </div>
+                        
+                        <div class="border-b pb-4">
+                            <div class="faq-question cursor-pointer flex justify-between items-center" onclick="toggleFAQ(this)">
+                                <span class="font-semibold">كيف أسحب أموالي؟</span>
+                                <i class="fas fa-chevron-down transition-transform"></i>
+                            </div>
+                            <div class="faq-answer hidden mt-3 text-gray-600">
+                                يمكنك طلب سحب الأموال من قسم المحفظة إلى حسابك البنكي أو فودافون كاش أو إنستاباي. الحد الأدنى للسحب 50 جنيه مصري، وتستغرق العملية 1-3 أيام عمل.
+                            </div>
+                        </div>
+                        
+                        <div class="border-b pb-4">
+                            <div class="faq-question cursor-pointer flex justify-between items-center" onclick="toggleFAQ(this)">
+                                <span class="font-semibold">هل معلوماتي آمنة؟</span>
+                                <i class="fas fa-chevron-down transition-transform"></i>
+                            </div>
+                            <div class="faq-answer hidden mt-3 text-gray-600">
+                                نعم، نستخدم أحدث تقنيات التشفير والحماية المعتمدة من البنوك العالمية لضمان أمان بياناتك الشخصية والمالية.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Contact Form -->
+                <div class="bg-white rounded-lg card-shadow p-8">
+                    <h3 class="text-xl font-semibold mb-6">تواصل معنا</h3>
+                    
+                    <form onsubmit="handleContactForm(event)">
+                        <div class="mb-4">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">الاسم</label>
+                            <input type="text" required class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:border-purple-500">
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">البريد الإلكتروني</label>
+                            <input type="email" required class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:border-purple-500">
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">الموضوع</label>
+                            <select class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:border-purple-500">
+                                <option>استفسار عام</option>
+                                <option>مشكلة في التحويل</option>
+                                <option>مشكلة في المحفظة</option>
+                                <option>استفسار عن الأسعار</option>
+                                <option>شكوى</option>
+                                <option>اقتراح</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">الرسالة</label>
+                            <textarea required rows="4" class="w-full p-3 border border-gray-300 rounded-lg focus:outline-none focus:border-purple-500"></textarea>
+                        </div>
+                        
+                        <button type="submit" class="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white py-3 rounded-lg font-semibold hover:from-purple-700 hover:to-blue-700 transition">
+                            إرسال الرسالة
+                        </button>
+                    </form>
+                    
+                    <div class="mt-8 pt-8 border-t">
+                        <h4 class="font-semibold mb-4">طرق التواصل الأخرى</h4>
+                        <div class="space-y-3">
+                            <div class="flex items-center">
+                                <i class="fas fa-phone text-purple-600 ml-3"></i>
+                                <span>+20 100 123 4567</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-envelope text-purple-600 ml-3"></i>
+                                <span>support@badal.com</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-clock text-purple-600 ml-3"></i>
+                                <span>24/7 دعم على مدار الساعة</span>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fab fa-whatsapp text-green-500 ml-3"></i>
+                                <span>واتساب: +20 100 123 4567</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Payment Verification Modal -->
+    <div id="paymentVerificationModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center">
+        <div class="bg-white rounded-lg p-8 max-w-md w-full mx-4">
+            <div class="text-center mb-6">
+                <i class="fas fa-mobile-alt text-4xl text-red-500 mb-4"></i>
+                <h3 class="text-xl font-semibold">تأكيد الدفع - فودافون كاش</h3>
+            </div>
+            
+            <div class="bg-red-50 p-4 rounded-lg mb-6">
+                <div class="text-center">
+                    <div class="text-sm text-gray-600 mb-2">ادفع المبلغ على الرقم التالي:</div>
+                    <div class="text-2xl font-bold text-red-600 mb-2">01050606839</div>
+                    <div class="text-lg font-semibold">المبلغ: <span id="paymentAmount">0.00</span> ج.م</div>
+                    <div class="text-sm text-gray-600 mt-2">كود المرجع: <span id="referenceCode" class="font-semibold"></span></div>
+                </div>
+            </div>
+
+            <div class="mb-6">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">أدخل كود المرجع بعد الدفع</label>
+                <input type="text" id="userReferenceCode" placeholder="كود المرجع" class="w-full p-3 border border-gray-300 rounded-lg">
+            </div>
+
+            <div class="flex space-x-4 space-x-reverse">
+                <button onclick="confirmPayment()" class="flex-1 bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition">
+                    تأكيد الدفع
+                </button>
+                <button onclick="closePaymentModal()" class="flex-1 bg-gray-400 text-white py-3 rounded-lg font-semibold hover:bg-gray-500 transition">
+                    إلغاء
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Panel (Hidden by default) -->
+    <div id="adminPanel" class="hidden fixed inset-0 bg-white z-50 overflow-y-auto">
+        <div class="container mx-auto px-4 py-8">
+            <div class="flex justify-between items-center mb-8">
+                <h2 class="text-3xl font-bold">لوحة تحكم الإدارة</h2>
+                <button onclick="closeAdminPanel()" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600">
+                    إغلاق
+                </button>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Pending Payments -->
+                <div class="bg-white rounded-lg card-shadow p-6">
+                    <h3 class="text-xl font-semibold mb-6">المدفوعات المعلقة</h3>
+                    <div id="pendingPayments"></div>
+                </div>
+
+                <!-- Withdrawal Requests -->
+                <div class="bg-white rounded-lg card-shadow p-6">
+                    <h3 class="text-xl font-semibold mb-6">طلبات السحب</h3>
+                    <div id="withdrawalRequests"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-exchange-alt text-2xl ml-3"></i>
+                        <h3 class="text-xl font-bold">بدل</h3>
+                    </div>
+                    <p class="text-gray-400">منصة موثوقة لتحويل العملات مع محفظة رقمية آمنة وأسعار تنافسية محدثة من البنك المركزي المصري.</p>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">خدماتنا</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white transition">المحفظة الرقمية</a></li>
+                        <li><a href="#" class="hover:text-white transition">تحويل العملات</a></li>
+                        <li><a href="#" class="hover:text-white transition">أسعار الصرف الحية</a></li>
+                        <li><a href="#" class="hover:text-white transition">سحب الأموال</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">العملات المدعومة</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white transition">عملات الخليج (6 عملات)</a></li>
+                        <li><a href="#" class="hover:text-white transition">العملات الأوروبية (6 عملات)</a></li>
+                        <li><a href="#" class="hover:text-white transition">العملات الرئيسية (4 عملات)</a></li>
+                        <li><a href="#" class="hover:text-white transition">العملات الآسيوية (2 عملات)</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="text-lg font-semibold mb-4">تابعنا</h4>
+                    <div class="flex space-x-4 space-x-reverse mb-4">
+                        <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                    <div class="text-sm text-gray-400">
+                        <p>أسعار محدثة من البنك المركزي المصري</p>
+                        <p>30 أغسطس 2025</p>
+                        <p class="mt-2">فودافون كاش: 01050606839</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2025 بدل - منصة تحويل العملات. جميع الحقوق محفوظة.</p>
+                <p class="text-xs mt-2">مرخصة من البنك المركزي المصري | أسعار الصرف محدثة لحظياً</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Global Variables
+        let currentUser = null;
+        let userWallet = { balance: 0, history: [] };
+        let selectedPaymentMethod = null;
+        let pendingPayments = [];
+        let withdrawalRequests = [];
+        
+        // Real exchange rates based on Central Bank of Egypt (Updated August 30, 2025)
+        let exchangeRates = {
+            // Major currencies
+            USD: { buy: 48.55, sell: 48.65, change: 0.15, name: 'دولار أمريكي', category: 'major' },
+            CAD: { buy: 35.26, sell: 35.36, change: -0.02, name: 'دولار كندي', category: 'major' },
+            AUD: { buy: 32.45, sell: 32.55, change: 0.18, name: 'دولار أسترالي', category: 'major' },
+            JPY: { buy: 0.33, sell: 0.34, change: 0.01, name: 'ين ياباني (لكل 100 ين)', category: 'major' },
+            
+            // European currencies
+            EUR: { buy: 56.64, sell: 56.76, change: -0.12, name: 'يورو', category: 'europe' },
+            GBP: { buy: 65.61, sell: 65.78, change: 0.08, name: 'جنيه إسترليني', category: 'europe' },
+            CHF: { buy: 60.67, sell: 60.82, change: 0.05, name: 'فرنك سويسري', category: 'europe' },
+            SEK: { buy: 4.65, sell: 4.67, change: -0.03, name: 'كرونة سويدية', category: 'europe' },
+            NOK: { buy: 4.52, sell: 4.54, change: 0.02, name: 'كرونة نرويجية', category: 'europe' },
+            DKK: { buy: 7.60, sell: 7.62, change: -0.01, name: 'كرونة دنماركية', category: 'europe' },
+            
+            // Gulf currencies
+            SAR: { buy: 12.94, sell: 12.96, change: 0.02, name: 'ريال سعودي', category: 'gulf' },
+            AED: { buy: 13.22, sell: 13.24, change: 0.01, name: 'درهم إماراتي', category: 'gulf' },
+            KWD: { buy: 158.88, sell: 159.26, change: 0.25, name: 'دينار كويتي', category: 'gulf' },
+            BHD: { buy: 128.75, sell: 129.10, change: 0.15, name: 'دينار بحريني', category: 'gulf' },
+            QAR: { buy: 13.33, sell: 13.35, change: 0.02, name: 'ريال قطري', category: 'gulf' },
+            OMR: { buy: 126.20, sell: 126.55, change: 0.18, name: 'ريال عماني', category: 'gulf' },
+            
+            // Asian currencies
+            CNY: { buy: 6.85, sell: 6.87, change: 0.05, name: 'يوان صيني', category: 'asian' },
+            TRY: { buy: 1.45, sell: 1.47, change: -0.08, name: 'ليرة تركية', category: 'asian' },
+            
+            // Base currency
+            EGP: { buy: 1.00, sell: 1.00, change: 0.00, name: 'جنيه مصري', category: 'base' }
+        };
+        
+        let transactions = [];
+        let currentRateFilter = 'all';
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', function() {
+            loadUserData();
+            updateRates();
+            loadTransactions();
+            setInterval(updateRates, 60000); // Update rates every minute
+            updateBalanceLastUpdate();
+        });
+
+        // Navigation Functions
+        function showSection(sectionId) {
+            // Hide all sections
+            const sections = ['home', 'wallet', 'exchange', 'rates', 'transactions', 'login', 'register', 'support'];
+            sections.forEach(section => {
+                const element = document.getElementById(section);
+                if (element) {
+                    element.classList.add('hidden');
+                }
+            });
+            
+            // Show selected section
+            const targetSection = document.getElementById(sectionId);
+            if (targetSection) {
+                targetSection.classList.remove('hidden');
+            }
+
+            // Update section-specific content
+            if (sectionId === 'wallet' && currentUser) {
+                updateWalletDisplay();
+                loadWalletHistory();
+            } else if (sectionId === 'exchange' && currentUser) {
+                updateExchangeWalletDisplay();
+                updateAvailableBalance();
+                calculateExchange();
+            } else if (sectionId === 'rates') {
+                loadRatesChart();
+                loadRatesTable();
+            } else if (sectionId === 'transactions' && currentUser) {
+                loadUserTransactions();
+            }
+        }
+
+        // Wallet Functions
+        function updateWalletDisplay() {
+            const walletBalanceEl = document.getElementById('walletBalance');
+            if (walletBalanceEl && currentUser) {
+                walletBalanceEl.textContent = `${userWallet.balance.toFixed(2)} ج.م`;
+            }
+        }
+
+        function updateExchangeWalletDisplay() {
+            const exchangeWalletBalanceEl = document.getElementById('exchangeWalletBalance');
+            if (exchangeWalletBalanceEl && currentUser) {
+                exchangeWalletBalanceEl.textContent = `${userWallet.balance.toFixed(2)} ج.م`;
+            }
+        }
+
+        function updateBalanceLastUpdate() {
+            const balanceLastUpdateEl = document.getElementById('balanceLastUpdate');
+            if (balanceLastUpdateEl) {
+                balanceLastUpdateEl.textContent = new Date().toLocaleString('ar-EG');
+            }
+        }
+
+        function setQuickAmount(amount) {
+            document.getElementById('addAmount').value = amount;
+            updateAddFundsCalculation();
+        }
+
+        function showAddFundsPayment() {
+            const amount = parseFloat(document.getElementById('addAmount').value);
+            if (!amount || amount < 10) {
+                showNotification('الحد الأدنى للإضافة 10 جنيه مصري', 'error');
+                return;
+            }
+            
+            document.getElementById('addFundsPayment').classList.remove('hidden');
+            updateAddFundsCalculation();
+        }
+
+        function selectAddFundsPayment(method) {
+            // Remove previous selections
+            document.querySelectorAll('#addFundsPayment .payment-method').forEach(el => {
+                el.classList.remove('border-green-500', 'bg-green-50');
+                el.classList.add('border-gray-200');
+            });
+            
+            // Highlight selected method
+            event.target.closest('.payment-method').classList.remove('border-gray-200');
+            event.target.closest('.payment-method').classList.add('border-green-500', 'bg-green-50');
+            
+            selectedPaymentMethod = method;
+            updateAddFundsCalculation();
+        }
+
+        function updateAddFundsCalculation() {
+            const amount = parseFloat(document.getElementById('addAmount').value) || 0;
+            let feeRate = 0.01; // Default 1%
+            
+            // Get selected payment method fee
+            if (selectedPaymentMethod === 'visa') feeRate = 0.02; // 2%
+            else if (selectedPaymentMethod === 'vodafone') feeRate = 0.01; // 1%
+            else if (selectedPaymentMethod === 'instapay') feeRate = 0.005; // 0.5%
+            
+            const fees = amount * feeRate;
+            const total = amount + fees;
+            
+            document.getElementById('addFundsAmount').textContent = `${amount.toFixed(2)} ج.م`;
+            document.getElementById('addFundsFees').textContent = `${fees.toFixed(2)} ج.م`;
+            document.getElementById('addFundsTotal').textContent = `${total.toFixed(2)} ج.م`;
+        }
+
+        function processAddFunds() {
+            const amount = parseFloat(document.getElementById('addAmount').value);
+            
+            if (!selectedPaymentMethod) {
+                showNotification('يرجى اختيار طريقة الدفع', 'error');
+                return;
+            }
+            
+            if (selectedPaymentMethod === 'vodafone') {
+                // Show Vodafone Cash payment verification
+                showVodafonePayment(amount);
+            } else {
+                // Process other payment methods directly
+                showNotification('جاري معالجة عملية إضافة الأموال...', 'info');
+                
+                setTimeout(() => {
+                    processPaymentSuccess(amount);
+                }, 2000);
+            }
+        }
+
+        function showVodafonePayment(amount) {
+            const referenceCode = 'REF' + Date.now().toString().slice(-6);
+            
+            document.getElementById('paymentAmount').textContent = amount.toFixed(2);
+            document.getElementById('referenceCode').textContent = referenceCode;
+            document.getElementById('paymentVerificationModal').classList.remove('hidden');
+            
+            // Store payment info for verification
+            window.currentPayment = {
+                amount: amount,
+                referenceCode: referenceCode,
+                method: 'vodafone'
+            };
+        }
+
+        function confirmPayment() {
+            const userRef = document.getElementById('userReferenceCode').value;
+            const actualRef = window.currentPayment.referenceCode;
+            
+            if (userRef !== actualRef) {
+                showNotification('كود المرجع غير صحيح', 'error');
+                return;
+            }
+            
+            // Add to pending payments for admin approval
+            const pendingPayment = {
+                id: 'PAY' + Date.now(),
+                userId: currentUser.id,
+                amount: window.currentPayment.amount,
+                method: 'vodafone',
+                referenceCode: actualRef,
+                status: 'pending',
+                date: new Date().toLocaleDateString('ar-EG'),
+                time: new Date().toLocaleTimeString('ar-EG')
+            };
+            
+            pendingPayments.push(pendingPayment);
+            savePendingPayments();
+            
+            closePaymentModal();
+            showNotification('تم استلام طلب الدفع. سيتم مراجعته والموافقة عليه خلال دقائق', 'info');
+            
+            // Reset form
+            document.getElementById('addAmount').value = '';
+            document.getElementById('addFundsPayment').classList.add('hidden');
+        }
+
+        function closePaymentModal() {
+            document.getElementById('paymentVerificationModal').classList.add('hidden');
+            document.getElementById('userReferenceCode').value = '';
+        }
+
+        function processPaymentSuccess(amount) {
+            // Add to wallet balance
+            userWallet.balance += amount;
+            
+            // Add to history
+            const transaction = {
+                id: 'ADD' + Date.now(),
+                type: 'إضافة أموال',
+                date: new Date().toLocaleDateString('ar-EG'),
+                time: new Date().toLocaleTimeString('ar-EG'),
+                amount: amount,
+                currency: 'EGP',
+                method: selectedPaymentMethod === 'visa' ? 'بطاقة فيزا' : 
+                        selectedPaymentMethod === 'vodafone' ? 'فودافون كاش' : 'إنستاباي',
+                status: 'مكتملة'
+            };
+            
+            userWallet.history.unshift(transaction);
+            transactions.unshift(transaction);
+            
+            // Save to localStorage
+            saveUserWallet();
+            saveTransactions();
+            
+            // Update displays
+            updateWalletDisplay();
+            updateUserBalanceInNav();
+            loadWalletHistory();
+            
+            // Reset form
+            document.getElementById('addAmount').value = '';
+            document.getElementById('addFundsPayment').classList.add('hidden');
+            selectedPaymentMethod = null;
+            
+            showNotification('تم إضافة الأموال بنجاح!', 'success');
+        }
+
+        // Withdrawal Functions
+        function showWithdrawDetails() {
+            const amount = parseFloat(document.getElementById('withdrawAmount').value);
+            const method = document.getElementById('withdrawMethod').value;
+            
+            if (!amount || amount < 50) {
+                showNotification('الحد الأدنى للسحب 50 جنيه مصري', 'error');
+                return;
+            }
+            
+            if (amount > userWallet.balance) {
+                showNotification('الرصيد غير كافي', 'error');
+                return;
+            }
+            
+            // Show appropriate details form
+            document.getElementById('bankDetails').classList.toggle('hidden', method !== 'bank');
+            document.getElementById('vodafoneDetails').classList.toggle('hidden', method !== 'vodafone');
+            document.getElementById('instapayDetails').classList.toggle('hidden', method !== 'instapay');
+            
+            // Update withdrawal calculation
+            const fees = 5; // Fixed 5 EGP fee
+            document.getElementById('withdrawRequestAmount').textContent = `${amount.toFixed(2)} ج.م`;
+            document.getElementById('withdrawFees').textContent = `${fees.toFixed(2)} ج.م`;
+            document.getElementById('withdrawTotal').textContent = `${(amount + fees).toFixed(2)} ج.م`;
+            
+            document.getElementById('withdrawDetails').classList.remove('hidden');
+            
+            // Add event listener for method change
+            document.getElementById('withdrawMethod').addEventListener('change', function() {
+                showWithdrawDetails();
+            });
+        }
+
+        function processWithdraw() {
+            const amount = parseFloat(document.getElementById('withdrawAmount').value);
+            const method = document.getElementById('withdrawMethod').value;
+            const fees = 5;
+            
+            let accountDetails = {};
+            
+            if (method === 'bank') {
+                accountDetails = {
+                    bankName: document.getElementById('bankName').value,
+                    accountNumber: document.getElementById('accountNumber').value,
+                    accountHolderName: document.getElementById('accountHolderName').value
+                };
+                
+                if (!accountDetails.bankName || !accountDetails.accountNumber || !accountDetails.accountHolderName) {
+                    showNotification('يرجى ملء جميع بيانات الحساب البنكي', 'error');
+                    return;
+                }
+            } else if (method === 'vodafone') {
+                accountDetails = {
+                    vodafoneNumber: document.getElementById('vodafoneNumber').value
+                };
+                
+                if (!accountDetails.vodafoneNumber) {
+                    showNotification('يرجى إدخال رقم فودافون كاش', 'error');
+                    return;
+                }
+            } else if (method === 'instapay') {
+                accountDetails = {
+                    instapayNumber: document.getElementById('instapayNumber').value
+                };
+                
+                if (!accountDetails.instapayNumber) {
+                    showNotification('يرجى إدخال رقم إنستاباي', 'error');
+                    return;
+                }
+            }
+            
+            // Deduct from wallet
+            userWallet.balance -= (amount + fees);
+            
+            // Create withdrawal request
+            const withdrawalRequest = {
+                id: 'WD' + Date.now(),
+                userId: currentUser.id,
+                amount: amount,
+                fees: fees,
+                method: method,
+                accountDetails: accountDetails,
+                status: 'pending',
+                date: new Date().toLocaleDateString('ar-EG'),
+                time: new Date().toLocaleTimeString('ar-EG')
+            };
+            
+            withdrawalRequests.push(withdrawalRequest);
+            saveWithdrawalRequests();
+            
+            // Add to transaction history
+            const transaction = {
+                id: withdrawalRequest.id,
+                type: 'سحب أموال',
+                date: withdrawalRequest.date,
+                time: withdrawalRequest.time,
+                amount: amount,
+                currency: 'EGP',
+                method: method === 'bank' ? 'حساب بنكي' : 
+                        method === 'vodafone' ? 'فودافون كاش' : 'إنستاباي',
+                status: 'قيد المراجعة'
+            };
+            
+            userWallet.history.unshift(transaction);
+            transactions.unshift(transaction);
+            
+            // Save data
+            saveUserWallet();
+            saveTransactions();
+            
+            // Update displays
+            updateWalletDisplay();
+            updateUserBalanceInNav();
+            loadWalletHistory();
+            
+            // Reset form
+            document.getElementById('withdrawAmount').value = '';
+            document.getElementById('withdrawDetails').classList.add('hidden');
+            
+            showNotification('تم إرسال طلب السحب بنجاح. سيتم معالجته خلال 1-3 أيام عمل', 'success');
+        }
+
+        function loadWalletHistory() {
+            const walletHistoryEl = document.getElementById('walletHistory');
+            if (!walletHistoryEl) return;
+            
+            if (userWallet.history.length === 0) {
+                walletHistoryEl.innerHTML = '<div class="text-gray-500 text-center py-4">لا توجد عمليات سابقة</div>';
+                return;
+            }
+            
+            walletHistoryEl.innerHTML = '';
+            userWallet.history.slice(0, 10).forEach(transaction => {
+                const isCredit = transaction.type === 'إضافة أموال';
+                const isExchange = transaction.type === 'تحويل عملة';
+                const isWithdrawal = transaction.type === 'سحب أموال';
+                
+                let icon, colorClass;
+                if (isCredit) {
+                    icon = 'fa-plus';
+                    colorClass = 'text-green-600';
+                } else if (isWithdrawal) {
+                    icon = 'fa-minus';
+                    colorClass = 'text-red-600';
+                } else {
+                    icon = 'fa-exchange-alt';
+                    colorClass = 'text-blue-600';
+                }
+                
+                const historyItem = document.createElement('div');
+                historyItem.className = 'flex justify-between items-center p-3 bg-gray-50 rounded';
+                historyItem.innerHTML = `
+                    <div class="flex items-center">
+                        <i class="fas ${icon} ${colorClass} ml-3"></i>
+                        <div>
+                            <div class="font-medium">${transaction.type}</div>
+                            <div class="text-sm text-gray-500">${transaction.date} ${transaction.time || ''}</div>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-semibold ${colorClass}">
+                            ${isCredit ? '+' : isWithdrawal ? '-' : ''}${transaction.amount?.toFixed(2) || transaction.toAmount} ${transaction.currency || transaction.toCurrency}
+                        </div>
+                        <div class="text-sm text-gray-500">${transaction.status}</div>
+                    </div>
+                `;
+                walletHistoryEl.appendChild(historyItem);
+            });
+        }
+
+        // Authentication Functions
+        function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            if (email && password) {
+                currentUser = {
+                    id: Date.now(),
+                    name: 'أحمد محمد',
+                    email: email,
+                    phone: '+20 100 123 4567'
+                };
+                
+                // Load or initialize wallet (NO BONUS - starts with 0)
+                const savedWallet = localStorage.getItem(`wallet_${email}`);
+                if (savedWallet) {
+                    userWallet = JSON.parse(savedWallet);
+                } else {
+                    userWallet = { balance: 0, history: [] }; // NO BONUS - starts with 0
+                    saveUserWallet();
+                }
+                
+                localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                updateAuthUI();
+                showSection('home');
+                showNotification('تم تسجيل الدخول بنجاح!', 'success');
+            }
+        }
+
+        function handleRegister(event) {
+            event.preventDefault();
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const phone = document.getElementById('registerPhone').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('registerConfirmPassword').value;
+            
+            if (password !== confirmPassword) {
+                showNotification('كلمتا المرور غير متطابقتان', 'error');
+                return;
+            }
+            
+            currentUser = {
+                id: Date.now(),
+                name: name,
+                email: email,
+                phone: phone
+            };
+            
+            // Initialize wallet WITHOUT welcome bonus
+            userWallet = { balance: 0, history: [] }; // NO BONUS - starts with 0
+            
+            localStorage.setItem('currentUser', JSON.stringify(currentUser));
+            saveUserWallet();
+            updateAuthUI();
+            showSection('home');
+            showNotification('تم إنشاء الحساب بنجاح! يمكنك الآن إضافة أموال إلى محفظتك', 'success');
+        }
+
+        function logout() {
+            currentUser = null;
+            userWallet = { balance: 0, history: [] };
+            localStorage.removeItem('currentUser');
+            updateAuthUI();
+            showSection('home');
+            showNotification('تم تسجيل الخروج بنجاح', 'success');
+        }
+
+        function loadUserData() {
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                
+                // Load wallet data
+                const savedWallet = localStorage.getItem(`wallet_${currentUser.email}`);
+                if (savedWallet) {
+                    userWallet = JSON.parse(savedWallet);
+                }
+                
+                updateAuthUI();
+            }
+            
+            // Load admin data
+            loadPendingPayments();
+            loadWithdrawalRequests();
+        }
+
+        function updateAuthUI() {
+            const authButtons = document.getElementById('authButtons');
+            const userMenu = document.getElementById('userMenu');
+            const userName = document.getElementById('userName');
+            
+            if (currentUser) {
+                authButtons.classList.add('hidden');
+                userMenu.classList.remove('hidden');
+                userName.textContent = currentUser.name;
+                updateUserBalanceInNav();
+            } else {
+                authButtons.classList.remove('hidden');
+                userMenu.classList.add('hidden');
+            }
+        }
+
+        function updateUserBalanceInNav() {
+            const userBalanceEl = document.getElementById('userBalance');
+            if (userBalanceEl && currentUser) {
+                userBalanceEl.textContent = `الرصيد: ${userWallet.balance.toFixed(2)} ج.م`;
+            }
+        }
+
+        function saveUserWallet() {
+            if (currentUser) {
+                localStorage.setItem(`wallet_${currentUser.email}`, JSON.stringify(userWallet));
+            }
+        }
+
+        // Exchange Functions
+        function updateAvailableBalance() {
+            const fromCurrency = document.getElementById('fromCurrency').value;
+            const availableBalanceEl = document.getElementById('availableBalance');
+            
+            if (availableBalanceEl && currentUser) {
+                if (fromCurrency === 'EGP') {
+                    availableBalanceEl.textContent = `الرصيد المتاح: ${userWallet.balance.toFixed(2)} ج.م`;
+                } else {
+                    const rate = exchangeRates[fromCurrency] ? exchangeRates[fromCurrency].buy : 1;
+                    const availableInForeignCurrency = userWallet.balance / rate;
+                    availableBalanceEl.textContent = `الرصيد المتاح: ${availableInForeignCurrency.toFixed(4)} ${fromCurrency}`;
+                }
+            }
+        }
+
+        function calculateExchange() {
+            const fromCurrency = document.getElementById('fromCurrency').value;
+            const toCurrency = document.getElementById('toCurrency').value;
+            const fromAmount = parseFloat(document.getElementById('fromAmount').value) || 0;
+            
+            let rate = 1;
+            if (fromCurrency !== toCurrency) {
+                if (fromCurrency === 'EGP') {
+                    rate = 1 / (exchangeRates[toCurrency] ? exchangeRates[toCurrency].buy : 1);
+                } else if (toCurrency === 'EGP') {
+                    rate = exchangeRates[fromCurrency] ? exchangeRates[fromCurrency].sell : 1;
+                } else {
+                    // Cross currency conversion
+                    const fromToEGP = exchangeRates[fromCurrency] ? exchangeRates[fromCurrency].sell : 1;
+                    const egpToTo = 1 / (exchangeRates[toCurrency] ? exchangeRates[toCurrency].buy : 1);
+                    rate = fromToEGP * egpToTo;
+                }
+            }
+            
+            const convertedAmount = fromAmount * rate;
+            const feeRate = 0.005; // 0.5% fee
+            const fees = convertedAmount * feeRate;
+            const finalAmount = convertedAmount - fees;
+            
+            document.getElementById('toAmount').value = convertedAmount.toFixed(6);
+            document.getElementById('exchangeRate').textContent = `1 ${fromCurrency} = ${rate.toFixed(6)} ${toCurrency}`;
+            document.getElementById('fees').textContent = `${fees.toFixed(6)} ${toCurrency}`;
+            document.getElementById('finalAmount').textContent = `${Math.max(0, finalAmount).toFixed(6)} ${toCurrency}`;
+            
+            updateAvailableBalance();
+        }
+
+        function proceedToExchange() {
+            if (!currentUser) {
+                showNotification('يجب تسجيل الدخول أولاً', 'error');
+                showSection('login');
+                return;
+            }
+            
+            const fromCurrency = document.getElementById('fromCurrency').value;
+            const fromAmount = parseFloat(document.getElementById('fromAmount').value);
+            
+            if (!fromAmount || fromAmount <= 0) {
+                showNotification('يرجى إدخال مبلغ صحيح', 'error');
+                return;
+            }
+            
+            // Check if user has sufficient balance
+            let requiredEGP = fromAmount;
+            if (fromCurrency !== 'EGP') {
+                const rate = exchangeRates[fromCurrency] ? exchangeRates[fromCurrency].buy : 1;
+                requiredEGP = fromAmount * rate;
+            }
+            
+            if (requiredEGP > userWallet.balance) {
+                showNotification('الرصيد غير كافي. يرجى إضافة أموال إلى محفظتك', 'error');
+                showSection('wallet');
+                return;
+            }
+            
+            // Process exchange
+            showNotification('جاري معالجة عملية التحويل...', 'info');
+            
+            setTimeout(() => {
+                const toCurrency = document.getElementById('toCurrency').value;
+                const toAmount = parseFloat(document.getElementById('toAmount').value);
+                const finalAmount = parseFloat(document.getElementById('finalAmount').textContent);
+                
+                // Deduct from wallet
+                userWallet.balance -= requiredEGP;
+                
+                const transaction = {
+                    id: 'EXC' + Date.now(),
+                    type: 'تحويل عملة',
+                    date: new Date().toLocaleDateString('ar-EG'),
+                    time: new Date().toLocaleTimeString('ar-EG'),
+                    fromCurrency: fromCurrency,
+                    toCurrency: toCurrency,
+                    fromAmount: fromAmount,
+                    toAmount: finalAmount,
+                    status: 'مكتملة',
+                    fees: (toAmount - finalAmount).toFixed(6) + ' ' + toCurrency
+                };
+                
+                userWallet.history.unshift(transaction);
+                transactions.unshift(transaction);
+                
+                saveUserWallet();
+                saveTransactions();
+                
+                updateWalletDisplay();
+                updateUserBalanceInNav();
+                updateExchangeWalletDisplay();
+                
+                // Reset form
+                document.getElementById('fromAmount').value = '';
+                document.getElementById('toAmount').value = '';
+                calculateExchange();
+                
+                showNotification(`تم إتمام عملية التحويل بنجاح! تم تحويل ${finalAmount.toFixed(6)} ${toCurrency}`, 'success');
+                showSection('transactions');
+            }, 2000);
+        }
+
+        // Rates Functions
+        function updateRates() {
+            // Simulate small rate variations (in real app, this would be an API call)
+            Object.keys(exchangeRates).forEach(currency => {
+                if (currency !== 'EGP') {
+                    const variation = (Math.random() - 0.5) * 0.01; // ±0.5% variation
+                    const oldBuy = exchangeRates[currency].buy;
+                    exchangeRates[currency].buy += variation;
+                    exchangeRates[currency].sell += variation;
+                    exchangeRates[currency].change = exchangeRates[currency].buy - oldBuy;
+                }
+            });
+            
+            loadRatesTable();
+            const lastUpdateEl = document.getElementById('lastUpdate');
+            if (lastUpdateEl) {
+                lastUpdateEl.textContent = new Date().toLocaleString('ar-EG');
+            }
+        }
+
+        function filterRates(category) {
+            currentRateFilter = category;
+            
+            // Update filter buttons
+            document.querySelectorAll('.rate-filter').forEach(btn => {
+                btn.classList.remove('bg-purple-600', 'text-white');
+                btn.classList.add('bg-gray-200', 'text-gray-700');
+            });
+            event.target.classList.remove('bg-gray-200', 'text-gray-700');
+            event.target.classList.add('bg-purple-600', 'text-white');
+            
+            loadRatesTable();
+            loadRatesChart();
+        }
+
+        function loadRatesTable() {
+            const tableBody = document.getElementById('ratesTable');
+            if (!tableBody) return;
+            
+            tableBody.innerHTML = '';
+            
+            const filteredRates = Object.entries(exchangeRates).filter(([currency, data]) => {
+                if (currency === 'EGP') return false; // Don't show EGP
+                if (currentRateFilter === 'all') return true;
+                return data.category === currentRateFilter;
+            });
+            
+            filteredRates.forEach(([currency, rates]) => {
+                const row = document.createElement('tr');
+                const changeClass = rates.change >= 0 ? 'text-green-600' : 'text-red-600';
+                const changeIcon = rates.change >= 0 ? 'fa-arrow-up' : 'fa-arrow-down';
+                
+                row.innerHTML = `
+                    <td class="p-4 font-semibold">${currency}</td>
+                    <td class="p-4">${rates.name}</td>
+                    <td class="p-4">${rates.buy.toFixed(4)}</td>
+                    <td class="p-4">${rates.sell.toFixed(4)}</td>
+                    <td class="p-4 ${changeClass}">
+                        <i class="fas ${changeIcon} ml-1"></i>
+                        ${Math.abs(rates.change).toFixed(4)}
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+        }
+
+        function loadRatesChart() {
+            const ctx = document.getElementById('ratesChart');
+            if (!ctx) return;
+            
+            const filteredRates = Object.entries(exchangeRates).filter(([currency, data]) => {
+                if (currency === 'EGP') return false;
+                if (currentRateFilter === 'all') return true;
+                return data.category === currentRateFilter;
+            });
+            
+            const currencies = filteredRates.map(([currency]) => currency);
+            const buyRates = filteredRates.map(([, data]) => data.buy);
+            const sellRates = filteredRates.map(([, data]) => data.sell);
+            
+            if (window.ratesChart) {
+                window.ratesChart.destroy();
+            }
+            
+            window.ratesChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: currencies,
+                    datasets: [{
+                        label: 'سعر الشراء',
+                        data: buyRates,
+                        backgroundColor: 'rgba(99, 102, 241, 0.8)',
+                        borderColor: 'rgb(99, 102, 241)',
+                        borderWidth: 1
+                    }, {
+                        label: 'سعر البيع',
+                        data: sellRates,
+                        backgroundColor: 'rgba(239, 68, 68, 0.8)',
+                        borderColor: 'rgb(239, 68, 68)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'أسعار الصرف (مقابل الجنيه المصري) - البنك المركزي'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            title: {
+                                display: true,
+                                text: 'جنيه مصري'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Transactions Functions
+        function loadTransactions() {
+            const saved = localStorage.getItem('transactions');
+            if (saved) {
+                transactions = JSON.parse(saved);
+            }
+        }
+
+        function saveTransactions() {
+            localStorage.setItem('transactions', JSON.stringify(transactions));
+        }
+
+        function filterTransactions(type) {
+            loadUserTransactions(type);
+        }
+
+        function filterTransactionsByDate(date) {
+            loadUserTransactions(null, date);
+        }
+
+        function loadUserTransactions(filterType = 'all', filterDate = null) {
+            const tableBody = document.getElementById('transactionsTable');
+            if (!tableBody) return;
+            
+            tableBody.innerHTML = '';
+            
+            let userTransactions = transactions.filter(t => currentUser);
+            
+            // Apply filters
+            if (filterType && filterType !== 'all') {
+                if (filterType === 'exchange') {
+                    userTransactions = userTransactions.filter(t => t.type === 'تحويل عملة');
+                } else if (filterType === 'deposit') {
+                    userTransactions = userTransactions.filter(t => t.type === 'إضافة أموال');
+                } else if (filterType === 'withdrawal') {
+                    userTransactions = userTransactions.filter(t => t.type === 'سحب أموال');
+                } else if (filterType === 'completed') {
+                    userTransactions = userTransactions.filter(t => t.status === 'مكتملة');
+                } else if (filterType === 'pending') {
+                    userTransactions = userTransactions.filter(t => t.status === 'قيد المراجعة');
+                }
+            }
+            
+            if (filterDate) {
+                const targetDate = new Date(filterDate).toLocaleDateString('ar-EG');
+                userTransactions = userTransactions.filter(t => t.date === targetDate);
+            }
+            
+            if (userTransactions.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="8" class="p-8 text-center text-gray-500">لا توجد معاملات تطابق المعايير المحددة</td></tr>';
+                return;
+            }
+            
+            userTransactions.forEach(transaction => {
+                const row = document.createElement('tr');
+                const statusClass = transaction.status === 'مكتملة' ? 'text-green-600' : 
+                                  transaction.status === 'قيد المراجعة' ? 'text-yellow-600' : 'text-red-600';
+                
+                const typeIcon = transaction.type === 'إضافة أموال' ? 'fa-plus' : 
+                               transaction.type === 'سحب أموال' ? 'fa-minus' : 'fa-exchange-alt';
+                
+                row.innerHTML = `
+                    <td class="p-4">${transaction.id}</td>
+                    <td class="p-4">
+                        <i class="fas ${typeIcon} ml-2"></i>
+                        ${transaction.type}
+                    </td>
+                    <td class="p-4">${transaction.date}</td>
+                    <td class="p-4">${transaction.fromAmount || transaction.amount} ${transaction.fromCurrency || transaction.currency}</td>
+                    <td class="p-4">${transaction.toAmount ? transaction.toAmount + ' ' + transaction.toCurrency : '-'}</td>
+                    <td class="p-4 font-semibold">${transaction.toAmount || transaction.amount} ${transaction.toCurrency || transaction.currency}</td>
+                    <td class="p-4">
+                        <span class="px-2 py-1 rounded-full text-sm ${statusClass} bg-opacity-20">
+                            ${transaction.status}
+                        </span>
+                    </td>
+                    <td class="p-4">
+                        <button onclick="showTransactionDetails('${transaction.id}')" class="text-blue-600 hover:text-blue-800">
+                            عرض التفاصيل
+                        </button>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Admin Panel Functions
+        function loadPendingPayments() {
+            const saved = localStorage.getItem('pendingPayments');
+            if (saved) {
+                pendingPayments = JSON.parse(saved);
+            }
+        }
+
+        function savePendingPayments() {
+            localStorage.setItem('pendingPayments', JSON.stringify(pendingPayments));
+        }
+
+        function loadWithdrawalRequests() {
+            const saved = localStorage.getItem('withdrawalRequests');
+            if (saved) {
+                withdrawalRequests = JSON.parse(saved);
+            }
+        }
+
+        function saveWithdrawalRequests() {
+            localStorage.setItem('withdrawalRequests', JSON.stringify(withdrawalRequests));
+        }
+
+        function showAdminPanel() {
+            document.getElementById('adminPanel').classList.remove('hidden');
+            loadAdminData();
+        }
+
+        function closeAdminPanel() {
+            document.getElementById('adminPanel').classList.add('hidden');
+        }
+
+        function loadAdminData() {
+            // Load pending payments
+            const pendingPaymentsEl = document.getElementById('pendingPayments');
+            if (pendingPayments.length === 0) {
+                pendingPaymentsEl.innerHTML = '<p class="text-gray-500">لا توجد مدفوعات معلقة</p>';
+            } else {
+                pendingPaymentsEl.innerHTML = '';
+                pendingPayments.filter(p => p.status === 'pending').forEach(payment => {
+                    const paymentEl = document.createElement('div');
+                    paymentEl.className = 'border p-4 rounded mb-4';
+                    paymentEl.innerHTML = `
+                        <div class="mb-2"><strong>المبلغ:</strong> ${payment.amount} ج.م</div>
+                        <div class="mb-2"><strong>الطريقة:</strong> ${payment.method}</div>
+                        <div class="mb-2"><strong>الرقم المرجعي:</strong> ${payment.referenceCode}</div>
+                        <div class="mb-2"><strong>التاريخ:</strong> ${payment.date} ${payment.time}</div>
+                        <div class="flex space-x-2 space-x-reverse">
+                            <button onclick="approvePayment('${payment.id}')" class="bg-green-600 text-white px-3 py-1 rounded">موافقة</button>
+                            <button onclick="rejectPayment('${payment.id}')" class="bg-red-600 text-white px-3 py-1 rounded">رفض</button>
+                        </div>
+                    `;
+                    pendingPaymentsEl.appendChild(paymentEl);
+                });
+            }
+
+            // Load withdrawal requests
+            const withdrawalRequestsEl = document.getElementById('withdrawalRequests');
+            if (withdrawalRequests.length === 0) {
+                withdrawalRequestsEl.innerHTML = '<p class="text-gray-500">لا توجد طلبات سحب</p>';
+            } else {
+                withdrawalRequestsEl.innerHTML = '';
+                withdrawalRequests.filter(w => w.status === 'pending').forEach(request => {
+                    const requestEl = document.createElement('div');
+                    requestEl.className = 'border p-4 rounded mb-4';
+                    requestEl.innerHTML = `
+                        <div class="mb-2"><strong>المبلغ:</strong> ${request.amount} ج.م</div>
+                        <div class="mb-2"><strong>الطريقة:</strong> ${request.method}</div>
+                        <div class="mb-2"><strong>التاريخ:</strong> ${request.date} ${request.time}</div>
+                        <div class="flex space-x-2 space-x-reverse">
+                            <button onclick="approveWithdrawal('${request.id}')" class="bg-green-600 text-white px-3 py-1 rounded">موافقة</button>
+                            <button onclick="rejectWithdrawal('${request.id}')" class="bg-red-600 text-white px-3 py-1 rounded">رفض</button>
+                        </div>
+                    `;
+                    withdrawalRequestsEl.appendChild(requestEl);
+                });
+            }
+        }
+
+        function approvePayment(paymentId) {
+            const payment = pendingPayments.find(p => p.id === paymentId);
+            if (payment) {
+                payment.status = 'approved';
+                
+                // Find user and add to their wallet (simulate finding user by ID)
+                if (currentUser && payment.userId === currentUser.id) {
+                    processPaymentSuccess(payment.amount);
+                }
+                
+                savePendingPayments();
+                loadAdminData();
+                showNotification('تم الموافقة على الدفعة', 'success');
+            }
+        }
+
+        function rejectPayment(paymentId) {
+            const payment = pendingPayments.find(p => p.id === paymentId);
+            if (payment) {
+                payment.status = 'rejected';
+                savePendingPayments();
+                loadAdminData();
+                showNotification('تم رفض الدفعة', 'error');
+            }
+        }
+
+        function approveWithdrawal(requestId) {
+            const request = withdrawalRequests.find(r => r.id === requestId);
+            if (request) {
+                request.status = 'approved';
+                
+                // Update transaction status
+                const transaction = transactions.find(t => t.id === requestId);
+                if (transaction) {
+                    transaction.status = 'مكتملة';
+                    saveTransactions();
+                }
+                
+                saveWithdrawalRequests();
+                loadAdminData();
+                showNotification('تم الموافقة على طلب السحب', 'success');
+            }
+        }
+
+        function rejectWithdrawal(requestId) {
+            const request = withdrawalRequests.find(r => r.id === requestId);
+            if (request) {
+                request.status = 'rejected';
+                
+                // Refund amount to user wallet
+                if (currentUser && request.userId === currentUser.id) {
+                    userWallet.balance += (request.amount + request.fees);
+                    saveUserWallet();
+                    updateWalletDisplay();
+                    updateUserBalanceInNav();
+                }
+                
+                // Update transaction status
+                const transaction = transactions.find(t => t.id === requestId);
+                if (transaction) {
+                    transaction.status = 'مرفوضة';
+                    saveTransactions();
+                }
+                
+                saveWithdrawalRequests();
+                loadAdminData();
+                showNotification('تم رفض طلب السحب واسترداد المبلغ', 'error');
+            }
+        }
+
+        // Support Functions
+        function toggleFAQ(element) {
+            const answer = element.parentNode.querySelector('.faq-answer');
+            const icon = element.querySelector('i');
+            
+            answer.classList.toggle('hidden');
+            icon.classList.toggle('fa-chevron-down');
+            icon.classList.toggle('fa-chevron-up');
+        }
+
+        function handleContactForm(event) {
+            event.preventDefault();
+            showNotification('تم إرسال رسالتك بنجاح. سنتواصل معك قريباً.', 'success');
+            event.target.reset();
+        }
+
+        // Utility Functions
+        function showNotification(message, type = 'info') {
+            // Remove existing notifications
+            document.querySelectorAll('.notification').forEach(n => n.remove());
+            
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <span>${message}</span>
+                    <button onclick="this.parentElement.parentElement.remove()" class="mr-4">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 5000);
+        }
+
+        // Admin access (double-click on logo)
+        document.addEventListener('DOMContentLoaded', function() {
+            const logo = document.querySelector('.gradient-bg h1');
+            if (logo) {
+                logo.addEventListener('dblclick', showAdminPanel);
+            }
+        });
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set initial values and bind events
+            calculateExchange();
+            updateBalanceLastUpdate();
+            
+            // Initialize rates display
+            loadRatesTable();
+            const lastUpdateEl = document.getElementById('lastUpdate');
+            if (lastUpdateEl) {
+                lastUpdateEl.textContent = new Date().toLocaleString('ar-EG') + ' (البنك المركزي المصري)';
+            }
+        });
+    </script>
+</body>
+</html>
